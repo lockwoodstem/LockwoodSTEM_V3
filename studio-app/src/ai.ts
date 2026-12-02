@@ -1,3 +1,25 @@
+/** Import the JSON exported by /lab/train/. Store it on this browser's origin. */
+export type ClassifierModel = {format:string;featureExtractor:{name:string;alpha:number};classes:{name:string;center:number[];samples?:number}[]};
+export function validateClassifier(value:unknown):value is ClassifierModel {
+ const m=value as ClassifierModel;
+ return !!m&&m.format==='lockwoodstem-classifier-v1'&&m.featureExtractor?.name==='mobilenet-v2'&&m.featureExtractor.alpha===.5&&Array.isArray(m.classes)&&m.classes.length>=2&&m.classes.length<=20&&m.classes.every(c=>typeof c.name==='string'&&c.name.trim().length>0&&c.name.length<100&&Array.isArray(c.center)&&c.center.length>100&&c.center.length<5000&&c.center.every(v=>typeof v==='number'&&Number.isFinite(v)));
+}
+export async function saveClassifier(model:ClassifierModel):Promise<void> {
+ if(!validateClassifier(model))throw Error('Incompatible classifier. Export a model JSON from LockwoodSTEM Model Builder.');
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open('lockwoodstem-classifier-model',1);
+  req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('models'))req.result.createObjectStore('models')};
+  req.onerror=()=>reject(req.error||Error('Browser model storage is unavailable.'));
+  req.onsuccess=()=>{
+   const db=req.result;
+   const tx=db.transaction('models','readwrite');
+   tx.objectStore('models').put(model,'current');
+   tx.oncomplete=()=>{db.close();resolve()};
+   tx.onerror=()=>{const error=tx.error;db.close();reject(error||Error('Could not save classifier.'))};
+   tx.onabort=()=>{const error=tx.error;db.close();reject(error||Error('Classifier save was cancelled.'))};
+  };
+ });
+}
 /* Opt-in browser inference, using the same model format as /lab/train/. */
 declare global {interface Window {tf:any;cocoSsd:any;mobilenet:any;}}
 const scripts=new Map<string,Promise<void>>();
@@ -10,7 +32,7 @@ export class VisionAI {
   if(mode==='objects'){await script('https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js');this.detector??=await window.cocoSsd.load({base:'lite_mobilenet_v2'});}
   else{
    const model:any=await new Promise((resolve,reject)=>{const r=indexedDB.open('lockwoodstem-classifier-model',1);r.onupgradeneeded=()=>r.result.createObjectStore('models');r.onerror=()=>reject(r.error);r.onsuccess=()=>{const db=r.result,t=db.transaction('models'),q=t.objectStore('models').get('current');q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);t.oncomplete=()=>db.close();};});
-   if(model?.format!=='lockwoodstem-classifier-v1'||model.featureExtractor?.name!=='mobilenet-v2'||model.featureExtractor.alpha!==.5||!Array.isArray(model.classes)||model.classes.length<2||model.classes.length>20||!model.classes.every((c:any)=>typeof c.name==='string'&&Array.isArray(c.center)&&c.center.length>100&&c.center.length<5000&&c.center.every(Number.isFinite)))throw Error('Train or import a compatible classifier in Model Builder first.');
+   if(!validateClassifier(model))throw Error('Train or import a compatible classifier in Model Builder first.');
    await script('https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js');this.network??=await window.mobilenet.load({version:2,alpha:.5});this.model=model;
   }
   this.mode=mode;
