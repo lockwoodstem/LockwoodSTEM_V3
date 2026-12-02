@@ -1,12 +1,12 @@
 import {useEffect,useRef,useState,type RefObject} from 'react';
 import {Hardware,type HardwareState} from './hardware';
 import {Simulator} from './Simulator';
-import {VisionAI} from './ai';
+import {VisionAI,saveClassifier,validateClassifier} from './ai';
 export type Frame={data:Uint8ClampedArray;width:number;height:number};
 export type VisionControl={capture:()=>Frame|null;predict:(frame:Frame)=>Promise<{detections:unknown[];predictions:unknown[]}>;fps:()=>number;stop:()=>void};
 export function Devices({onFrame,onCamera,control,processed,hardware,running,onHardware}:{onFrame:(f:Frame|null)=>void;onCamera:(active:boolean)=>void;control:RefObject<VisionControl|null>;processed:Frame|null;hardware:Hardware;running:boolean;onHardware:(state:HardwareState)=>void}){
  const video=useRef<HTMLVideoElement>(null),canvas=useRef<HTMLCanvasElement>(null),preview=useRef<HTMLCanvasElement>(null),scratch=useRef(document.createElement('canvas'));
- const stream=useRef<MediaStream|null>(null),generation=useRef(0),mounted=useRef(true),activeRef=useRef(false),ai=useRef(new VisionAI());
+ const stream=useRef<MediaStream|null>(null),generation=useRef(0),mounted=useRef(true),activeRef=useRef(false),ai=useRef(new VisionAI()),modelFile=useRef<HTMLInputElement>(null);
  const [active,setActive]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState('Camera off'),[snapshot,setSnapshot]=useState(false);
  const [width,setWidth]=useState(640),[fps,setFps]=useState(7),[aiMode,setAI]=useState('off'),[aiBusy,setAIBusy]=useState(false),[aiMessage,setAIMessage]=useState('AI is optional'),[boardBusy,setBoardBusy]=useState(false),[hw,setHw]=useState<HardwareState>(hardware.state);
  const settings=useRef({width,fps});settings.current={width,fps};
@@ -18,6 +18,20 @@ export function Devices({onFrame,onCamera,control,processed,hardware,running,onH
  async function startCamera(){const id=++generation.current;setBusy(true);setMessage('Waiting for camera permission…');try{const media=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480}},audio:false});if(!mounted.current||id!==generation.current||document.hidden){media.getTracks().forEach(t=>t.stop());return;}stream.current=media;video.current!.srcObject=media;await video.current!.play();if(id!==generation.current)return;activeRef.current=true;setActive(true);callbacks.current.onCamera(true);setMessage('Camera on · preview stays in this browser');media.getVideoTracks()[0].addEventListener('ended',stopCamera,{once:true});}catch(error){if(id===generation.current){stopCamera();const name=error instanceof DOMException?error.name:'';setMessage(name==='NotAllowedError'?'Camera permission was denied. Allow camera access in the browser site settings, then select Start camera.':name==='NotFoundError'?'No camera found. Connect a webcam, then try Start camera again.':name==='NotReadableError'?'Camera is busy or unavailable. Close other camera apps and retry.':'Camera unavailable. Check the camera connection and browser permissions, then retry.');}}finally{if(id===generation.current)setBusy(false);}}
  function snapshotFrame(){const f=capture();if(!f)return;onFrame(f);const c=canvas.current!;c.width=f.width;c.height=f.height;c.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(f.data),f.width,f.height),0,0);setSnapshot(true);setMessage('Frame captured · available to your next run');}
  async function loadAI(mode:'objects'|'custom'){setAIBusy(true);const id=generation.current;try{await ai.current.load(mode);if(id!==generation.current||!mounted.current){ai.current.mode='off';return;}setAI(mode);setAIMessage('Model ready · predictions update during Run live');}catch(e){setAIMessage(String(e));}finally{setAIBusy(false);}}
+ async function importClassifier(file?:File){
+  if(!file)return;
+  try{
+   if(!/\\.json$/i.test(file.name))throw Error('Select the lockwoodstem-classifier.json file exported by Model Builder.');
+   if(file.size>2_000_000)throw Error('The classifier JSON must be smaller than 2 MB.');
+   const imported:unknown=JSON.parse(await file.text());
+   if(!validateClassifier(imported))throw Error('This is not a compatible LockwoodSTEM classifier. In Model Builder, choose Export model (not Export annotated ZIP).');
+   await saveClassifier(imported);
+   ai.current.mode='off';
+   setAI('off');
+   const names=imported.classes.map(c=>c.name).join(', ');
+   setAIMessage('Imported '+imported.classes.length+' classes: '+names+'. Start camera, then select Load saved classifier.');
+  }catch(error){setAIMessage('Import failed: '+(error instanceof Error?error.message:String(error)));}
+ }
  async function connect(){setBoardBusy(true);try{if(hw.connected)await hardware.disconnect();else await hardware.connect();}catch(e){hardware.update({message:e instanceof DOMException&&e.name==='NotFoundError'?'No board selected. Connect your USB cable and select Connect board to retry.':String(e)});}finally{setBoardBusy(false);}}
  return <>
  <section className="studio-panel device-panel vision-panel"><div className="panel-heading"><h2 id="camera-title">Vision lab</h2></div>
@@ -27,7 +41,7 @@ export function Devices({onFrame,onCamera,control,processed,hardware,running,onH
  <h3>Processed image</h3><canvas ref={preview} hidden={!processed} className="snapshot" aria-label="Processed image"/>{!processed&&<p className="hint">Run live with process_frame(frame), or call show_image(image) in a program.</p>}
  <canvas ref={canvas} hidden={!snapshot} className="snapshot" aria-label="Captured frame"/>{snapshot&&<button onClick={()=>{onFrame(null);setSnapshot(false);}}>Clear captured frame</button>}
  <p className="hint">Frames are RGBA. Return gray, RGB or RGBA pixels. Stop ends Python and switches off the camera. Leaving this tab stops devices.</p>
- <details><summary>AI models &amp; custom classifier</summary><p><a href="../lab/train/" target="_blank" rel="noreferrer">Open Model Builder</a> to train or import your classifier on this browser.</p><div className="button-row"><button disabled={aiBusy||running||!active} onClick={()=>void loadAI('objects')}>Load object detector</button><button disabled={aiBusy||running||!active} onClick={()=>void loadAI('custom')}>Load saved classifier</button><button onClick={()=>{ai.current.mode='off';setAI('off');}}>Disable AI</button></div><p role="status">{aiBusy?'Loading model…':aiMessage} · {aiMode}</p></details>
+ <details><summary>AI models &amp; custom classifier</summary><p>Train with <a href="../lab/train/" target="_blank" rel="noreferrer">Model Builder</a> or import a previously exported <code>lockwoodstem-classifier.json</code> file directly into Studio. Models stay in this browser, not in your code project.</p><div className="button-row"><button disabled={aiBusy||running} onClick={()=>modelFile.current?.click()}>Import trained model (.json)</button><input ref={modelFile} hidden type="file" accept=".json,application/json" aria-label="Choose trained classifier JSON" onChange={e=>{void importClassifier(e.target.files?.[0]);e.target.value='';}}/><button disabled={aiBusy||running||!active} onClick={()=>void loadAI('objects')}>Load object detector</button><button disabled={aiBusy||running||!active} onClick={()=>void loadAI('custom')}>Load saved classifier</button><button onClick={()=>{ai.current.mode='off';setAI('off');}}>Disable AI</button></div><p role="status">{aiBusy?'Loading model…':aiMessage} · {aiMode}</p><p className="hint">After importing, start the camera and select Load saved classifier before running a Live vision program. Import project in the main toolbar is for code, not trained models.</p></details>
  </section>
  <section className="studio-panel device-panel hardware-panel"><div className="panel-heading"><h2 id="hardware-title">Hardware lab</h2></div>
  <label>Hardware mode <select value={hw.mode} disabled={running||hw.connected||boardBusy} onChange={e=>{hardware.stop();hardware.update({mode:e.target.value as HardwareState['mode']});}}><option value="simulation">Simulator</option><option value="board">USB Arduino</option></select></label>
