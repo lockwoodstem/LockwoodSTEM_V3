@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 700" role="img" aria-labelledby="diagram-title diagram-desc">
+<title id="diagram-title">ADM 2.1.8 Arduino Uno potentiometer, servo, and external supply wiring</title>
+<desc id="diagram-desc">Potentiometer outer pins to Arduino 5 volts and ground; center wiper to Arduino A0. Arduino digital pin 9 goes to the servo signal. External regulated 5 volt supply positive goes to servo positive. Servo ground and supply ground connect to Arduino ground. Built-in D13 LED needs no additional wiring.</desc>
+<rect width="1120" height="700" rx="20" fill="#f7f9fc"/>
+<rect x="0" y="0" width="1120" height="75" rx="20" fill="#153657"/>
+<rect x="0" y="55" width="1120" height="20" fill="#153657"/>
+<text x="38" y="45" fill="#fff" font-size="27" font-family="Arial,sans-serif" font-weight="700">ADM 2.1.8  |  Arduino physical circuit</text>
+<text x="36" y="102" fill="#34465b" font-size="16" font-family="Arial,sans-serif">Arduino Uno R3 / classic Nano equivalent  •  10 kΩ potentiometer  •  Micro servo  •  External regulated servo power</text>
+<defs>
+<marker id="dot" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5"><circle cx="3.5" cy="3.5" r="2.5" fill="#26394a"/></marker>
+</defs>
+<!-- USB computer -->
+<rect x="44" y="137" width="200" height="68" rx="9" fill="#e7eef6" stroke="#8295ad" stroke-width="2"/>
+<text x="144" y="165" text-anchor="middle" fill="#173653" font-size="18" font-family="Arial,sans-serif" font-weight="700">Computer / Studio</text>
+<text x="144" y="188" text-anchor="middle" fill="#34465b" font-size="14" font-family="Arial,sans-serif">USB data + programming</text>
+<path d="M244 171 H316" stroke="#667c92" stroke-width="5" fill="none"/>
+<text x="280" y="159" text-anchor="middle" fill="#34465b" font-size="13" font-family="Arial,sans-serif">USB</text>
+<!-- Arduino board -->
+<rect x="316" y="127" width="333" height="426" rx="18" fill="#e9f4fb" stroke="#16729c" stroke-width="4"/>
+<text x="348" y="172" fill="#165476" font-size="27" font-family="Arial,sans-serif" font-weight="700">Arduino Uno R3</text>
+<text x="348" y="199" fill="#416277" font-size="15" font-family="Arial,sans-serif">Built-in status LED: D13</text>
+<rect x="345" y="222" width="270" height="299" rx="8" fill="#fff" stroke="#a0b8c9"/>
+<text x="366" y="252" fill="#223b50" font-size="17" font-family="Arial,sans-serif" font-weight="700">Connection points</text>
+<!-- connection rows -->
+<g font-family="Arial,sans-serif" font-size="18" fill="#233c51" font-weight="700">
+<text x="370" y="299">A0</text><text x="370" y="346">5V</text><text x="370" y="393">GND</text><text x="370" y="440">D9</text>
+</g>
+<g fill="#fff" stroke-width="3"><circle cx="608" cy="292" r="10" stroke="#2789ca"/><circle cx="608" cy="339" r="10" stroke="#d54b4b"/><circle cx="608" cy="386" r="10" stroke="#384b56"/><circle cx="608" cy="433" r="10" stroke="#c38918"/></g>
+<text x="367" y="482" font-size="14" font-family="Arial,sans-serif" fill="#50697d">D13 LED is already on the board.</text>
+<!-- Potentiometer -->
+<rect x="772" y="131" width="306" height="191" rx="14" fill="#fff" stroke="#93adbf" stroke-width="2"/>
+<text x="925" y="164" text-anchor="middle" fill="#153657" font-size="21" font-family="Arial,sans-serif" font-weight="700">10 kΩ potentiometer</text>
+<circle cx="925" cy="208" r="27" fill="#e1e6ec" stroke="#71879a" stroke-width="3"/>
+<path d="M925 207 L939 190" stroke="#3a526c" stroke-width="5" stroke-linecap="round"/>
+<g font-size="16" font-family="Arial,sans-serif" font-weight="700" text-anchor="middle"><text x="807" y="285" fill="#d54b4b">5V</text><text x="925" y="285" fill="#2789ca">A0 wiper</text><text x="1042" y="285" fill="#384b56">GND</text></g>
+<g fill="#fff" stroke-width="3"><circle cx="807" cy="306" r="7" stroke="#d54b4b"/><circle cx="925" cy="306" r="7" stroke="#2789ca"/><circle cx="1042" cy="306" r="7" stroke="#384b56"/></g>
+<!-- Servo -->
+<rect x="773" y="376" width="305" height="145" rx="14" fill="#fff" stroke="#93adbf" stroke-width="2"/>
+<text x="926" y="406" text-anchor="middle" fill="#153657" font-size="22" font-family="Arial,sans-serif" font-weight="700">Micro servo</text>
+<rect x="889" y="424" width="72" height="49" rx="8" fill="#568fc3" stroke="#1d5586" stroke-width="2"/>
+<path d="M925 424 V407 M906 415 H944" stroke="#bbcbd9" stroke-width="7" stroke-linecap="round"/>
+<g font-size="15" font-family="Arial,sans-serif" font-weight="700"><text x="795" y="501" fill="#b27c14">Signal (D9)</text><text x="897" y="501" fill="#c33e3e">V+ (5V)</text><text x="1001" y="501" fill="#384b56">GND</text></g>
+<g fill="#fff" stroke-width="3"><circle cx="805" cy="515" r="6" stroke="#c38918"/><circle cx="925" cy="515" r="6" stroke="#d54b4b"/><circle cx="1048" cy="515" r="6" stroke="#384b56"/></g>
+<!-- external supply -->
+<rect x="774" y="562" width="304" height="87" rx="13" fill="#fff" stroke="#93adbf" stroke-width="2"/>
+<text x="925" y="588" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" font-weight="700" fill="#153657">External regulated 5V supply</text>
+<text x="842" y="626" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="#d54b4b">+5V</text>
+<text x="1006" y="626" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="#384b56">GND</text>
+<!-- wires: A0 to wiper, 5V to pot, GND to pot -->
+<path d="M618 292 H694 V252 H925 V306" fill="none" stroke="#2789ca" stroke-width="4" stroke-linejoin="round"/>
+<path d="M618 339 H680 V230 H807 V306" fill="none" stroke="#d54b4b" stroke-width="4" stroke-linejoin="round"/>
+<path d="M618 386 H665 V351 H1042 V306" fill="none" stroke="#384b56" stroke-width="4" stroke-linejoin="round"/>
+<!-- signal -->
+<path d="M618 433 H704 V537 H805 V515" fill="none" stroke="#c38918" stroke-width="4" stroke-linejoin="round"/>
+<!-- servo supply -->
+<path d="M925 515 V542 H842 V610" fill="none" stroke="#d54b4b" stroke-width="4" stroke-linejoin="round"/>
+<path d="M1048 515 V543 H1006 V610" fill="none" stroke="#384b56" stroke-width="4" stroke-linejoin="round"/>
+<!-- common ground link from supply -->
+<path d="M1006 610 V665 H692 V386 H665" fill="none" stroke="#384b56" stroke-width="4" stroke-linejoin="round"/>
+<!-- safety -->
+<rect x="42" y="574" width="603" height="98" rx="12" fill="#fff7e8" stroke="#deb367" stroke-width="2"/>
+<text x="62" y="604" fill="#694513" font-family="Arial,sans-serif" font-weight="700" font-size="18">Important: common ground is required.</text>
+<text x="62" y="629" fill="#694513" font-family="Arial,sans-serif" font-size="15">Servo V+ comes from the external supply, not the Arduino 5V pin.</text>
+<text x="62" y="652" fill="#694513" font-family="Arial,sans-serif" font-size="15">Disconnect power while wiring. Test with an unloaded servo.</text>
+</svg>
