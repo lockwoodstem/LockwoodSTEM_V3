@@ -1,0 +1,15 @@
+.vex-lab .vex-step{border-top:1px solid #b8cbd2;padding:1rem 0}
+.vex-lab .vex-step[hidden],.vex-lab .vex-controls[hidden]{display:none!important}
+.vex-lab .vex-step h3{margin:.25rem 0 .8rem}
+.vex-lab .vex-step-layout{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:1.25rem;align-items:center}
+.vex-lab .vex-step-layout figure{margin:0;min-width:0}
+.vex-lab .vex-step-layout img{display:block;width:100%;height:auto;border:1px solid #b8cbd2;border-radius:.65rem}
+.vex-lab .vex-step-layout figcaption{font-size:.9rem;margin:.45rem 0 0;color:#324d5c}
+.vex-lab .vex-controls{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin:.75rem 0 0}
+.vex-lab .vex-controls [data-vex-status]{margin:0 0 0 .35rem}
+.vex-lab .vex-controls button:disabled{opacity:.65;cursor:default}
+.vex-lab .vex-build-name{font-weight:700;color:#00625b;margin:0 0 .3rem}
+.vex-lab .vex-reference{margin:1.1rem 0 0}
+.vex-lab .vex-reference img,.vex-lab .vex-reference svg{max-width:100%;height:auto}
+@media(max-width:680px){.vex-lab .vex-step-layout{grid-template-columns:minmax(0,1fr)}}
+@media print{.vex-lab .vex-step[hidden]{display:block!important}.vex-lab .vex-controls{display:none!important}.vex-lab .vex-step{break-inside:avoid}}
