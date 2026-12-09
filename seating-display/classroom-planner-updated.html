@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
-<title>Classroom Seating Planner — Five Collaborative Pods | LockwoodSTEM</title>
+<title>Classroom Seating Planner — Five Hexagon Tables | LockwoodSTEM</title>
 <style>
 :root{font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;color:#173047;background:#eaf1f6}
 *{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}button{cursor:pointer}
@@ -51,6 +51,23 @@ select{max-width:100%}label{font-size:13px;font-weight:700;color:#25475d}
 .table.group .group-col-1{left:78px}
 .table.group .group-col-2{left:167px}
 .table.group .group-col-3{left:256px}
+
+/* Five physical six-person hexagon tables. Seat indices run clockwise,
+   starting at the top edge (1) and moving down the right (2,3) across
+   bottom (4), then up the left (5,6). */
+.table.hex{width:290px;height:204px;display:block}
+.table.hex .desk{position:absolute;left:70px;top:51px;width:150px;height:105px;
+  clip-path:polygon(26% 0%,74% 0%,100% 50%,74% 100%,26% 100%,0% 50%);
+  border:2px solid #946d40;background:linear-gradient(120deg,#e9c78e,#b98c55);
+  border-radius:0}
+.table.hex .desk-label{background:rgba(255,248,233,.97);border-color:#b78e54;color:#593b1d}
+.table.hex .hex-seat{position:absolute;width:84px;height:30px;font-size:10.5px}
+.table.hex .hex-top{left:103px;top:6px}
+.table.hex .hex-upper-right{left:204px;top:49px}
+.table.hex .hex-lower-right{left:204px;top:125px}
+.table.hex .hex-bottom{left:103px;top:168px}
+.table.hex .hex-lower-left{left:2px;top:125px}
+.table.hex .hex-upper-left{left:2px;top:49px}
 .table.active{z-index:3}.table.dragging{z-index:8}
 .table.active .desk{filter:drop-shadow(0 0 3px #b47800)}
 .table.dragging .desk{cursor:grabbing;filter:brightness(1.1)}
@@ -79,13 +96,13 @@ select{max-width:100%}label{font-size:13px;font-weight:700;color:#25475d}
 @media(max-width:1000px){main{grid-template-columns:1fr}.sidebar{grid-template-columns:repeat(auto-fit,minmax(255px,1fr))}}
 @media print{header,.toolbar,.help,.sidebar,#status{display:none!important}main{padding:0;display:block}section{border:0;box-shadow:none}.scroller{overflow:visible;padding:0}.floor{transform:scale(.81);transform-origin:top left;margin:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{size:landscape;margin:0.25in}}
 </style></head>
-<body><header><div><h1>Classroom Seating Planner</h1><p>New classroom arrangement · 5 collaborative table pods · 36 seats · browser-saved planner</p></div>
+<body><header><div><h1>Classroom Seating Planner</h1><p>New classroom arrangement · 5 hexagonal tables × 6 seats · 30 seats total · browser-saved planner</p></div>
 <nav><a href="./">Existing Seating Display</a> · <a id="oldapp" target="_blank" rel="noopener noreferrer">Original Editor ↗</a></nav></header>
 <main><section><div class="toolbar">
 <label for="period">Period</label><select id="period"></select>
 <button id="addPeriod">Add Period</button><button id="random" class="primary">Auto-Assign</button>
 <button id="swap">Swap Mode: Off</button><button id="rotateLeft" title="Rotate selected table counterclockwise">↶ Rotate Table</button><button id="rotateRight" title="Rotate selected table clockwise">↷ Rotate Table</button><button id="resetLayout">Reset Layout</button><button id="print">Print</button><span class="count" id="count"></span>
-</div><p class="help">Drag a tabletop to move it and its seats (mouse, touch, or stylus). Five collaborative table pods based on the new classroom photo: two on the left, a smaller front-center table, and two on the right. Rotate a selected table; all student and table labels stay upright. Layout changes save automatically and apply to every period. Click a seat to assign a student; Swap Mode exchanges occupants.</p>
+</div><p class="help">Drag a tabletop to move it and its seats (mouse, touch, or stylus). Five hexagonal tables with six chairs each, arranged around the central aisle. Front of the classroom is at the top. Drag and rotate tables to fine-tune the positions. Rotate a selected table; all student and table labels stay upright. Layout changes save automatically and apply to every period. Click a seat to assign a student; Swap Mode exchanges occupants.</p>
 <div class="scroller"><div class="floor" id="floor"><div class="wlabel front">FRONT OF CLASSROOM</div></div></div>
 <p id="status" aria-live="polite"></p></section>
 <aside class="sidebar">
@@ -113,19 +130,21 @@ const $=id=>document.getElementById(id),storage='lockwoodstem-classroom-seats-ph
    FRONT (display wall) is at the top; 36 seats total.
    A: left front 8; B: left back 8; C: small front-center 4;
    D: center-right 8; E: right/back 8. */
+/* Five physical hexagon tables, six chairs each. Instructor view:
+   front/display wall is at the top of the floor plan. */
 const tables=[
-{id:'A',kind:'group',capacity:8,x:78,y:134},
-{id:'B',kind:'group',capacity:8,x:78,y:455},
-{id:'C',kind:'compact',capacity:4,x:668,y:130},
-{id:'D',kind:'group',capacity:8,x:625,y:340},
-{id:'E',kind:'group',capacity:8,x:625,y:550}
+{id:'A',kind:'hex',capacity:6,x:62,y:118},
+{id:'B',kind:'hex',capacity:6,x:62,y:438},
+{id:'C',kind:'hex',capacity:6,x:414,y:260},
+{id:'D',kind:'hex',capacity:6,x:766,y:118},
+{id:'E',kind:'hex',capacity:6,x:766,y:438}
 ];
 const all=tables.flatMap(t=>Array.from({length:t.capacity},(_,i)=>t.id+'-'+(i+1))),validSeats=new Set(all),blank=()=>({roster:[],assigned:{},locked:[]});
 const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
 function boundedPosition(x,y,angle,tableId){
  const t=tables.find(item=>item.id===tableId);
  if(!t)throw Error('Unknown table: '+tableId);
- const width=t.kind==='compact'?260:(t.kind==='group'?420:192),height=t.kind==='trapezoid'?150:122;
+ const width=t.kind==='hex'?290:(t.kind==='compact'?260:(t.kind==='group'?420:192)),height=t.kind==='hex'?204:(t.kind==='trapezoid'?150:122);
  const sideways=angle%180!==0;
  const boxWidth=sideways?height:width,boxHeight=sideways?width:height;
  const margin=8;
@@ -150,12 +169,12 @@ let state;
 try{state=JSON.parse(localStorage.getItem(storage))}catch(e){}
 if(!state||!state.periods||typeof state.periods!=='object')state={periods:{P1:blank(),P2:blank(),P3:blank(),P4:blank(),P5:blank(),P6:blank(),P7:blank()},current:'P1',disabled:[]};
 if(!Array.isArray(state.disabled))state.disabled=[];
-/* Convert prior seven-table seating data without losing student rosters.
-   Keep a snapshot of the old arrangement for possible recovery. */
-const oldLayoutBackupKey=storage+'-before-five-pods';
-if((state.layoutVersion||0)<4){
+/* Migrate from the earlier 36-seat layout to 5 hexagonal tables / 30 seats.
+   Preserve rosters and an exact local copy of prior seating assignments. */
+const oldLayoutBackupKey=storage+'-before-hexagon-six';
+if((state.layoutVersion||0)<5){
  try{if(!localStorage.getItem(oldLayoutBackupKey))localStorage.setItem(oldLayoutBackupKey,JSON.stringify(state));}catch(e){}
- state.tableLayout={};state.layoutVersion=4;
+ state.tableLayout={};state.layoutVersion=5;
 }
 normalizeLayout();
 function normalizeSeatingData(){
@@ -206,7 +225,7 @@ $('period').innerHTML=Object.keys(state.periods).map(p=>'<option value="'+h(p)+'
 $('period').value=state.current;
 $('floor').querySelectorAll('.table').forEach(x=>x.remove());
 for(const t of tables){
- const card=document.createElement('div');card.className='table '+(t.kind==='compact'?'group compact':t.kind);card.dataset.table=t.id;
+ const card=document.createElement('div');card.className='table '+(t.kind==='hex'?'hex':(t.kind==='compact'?'group compact':t.kind));card.dataset.table=t.id;
  const position=state.tableLayout[t.id];
  card.style.left=position.x+'px';card.style.top=position.y+'px';
  card.style.transform='rotate('+position.rotation+'deg)';
@@ -216,7 +235,15 @@ for(const t of tables){
  const seat=(id,extra='')=>'<button type="button" class="seat'+(extra?' '+extra:'')+(name(id)?' occupied':'')+(locked(id)?' locked':'')+(disabled(id)?' disabled':'')+(selected===id?' chosen':'')+'" data-seat="'+id+'" title="'+h(idLabel(id)+' '+name(id))+'">'+h(name(id)||id.split('-')[1])+'</button>';
  const tabletop='<div class="desk" role="button" tabindex="0" aria-label="Table '+h(t.id)+'. Drag to move; use arrow keys to nudge"></div>';
  const tableLabel='<span class="desk-label" aria-hidden="true"><strong>'+h(t.id)+'</strong></span>';
- if(t.kind==='compact'){
+ if(t.kind==='hex'){
+  card.innerHTML=seat(t.id+'-1','hex-seat hex-top')+
+    seat(t.id+'-2','hex-seat hex-upper-right')+
+    seat(t.id+'-3','hex-seat hex-lower-right')+
+    seat(t.id+'-4','hex-seat hex-bottom')+
+    seat(t.id+'-5','hex-seat hex-lower-left')+
+    seat(t.id+'-6','hex-seat hex-upper-left')+
+    tabletop+tableLabel;
+ }else if(t.kind==='compact'){
   card.innerHTML=seat(t.id+'-1','group-seat group-left')+
     seat(t.id+'-2','group-seat group-top')+
     tabletop+
@@ -307,7 +334,7 @@ $('rotateLeft').onclick=()=>rotateTable(-90);
 $('rotateRight').onclick=()=>rotateTable(90);
 $('resetLayout').onclick=()=>{
  if(!confirm('Restore the five-pod arrangement? Student assignments will be kept.'))return;
- state.tableLayout={};normalizeLayout();activeTable=null;draw();msg('Five-pod photo layout restored. Student assignments preserved.');
+ state.tableLayout={};normalizeLayout();activeTable=null;draw();msg('Five-hexagon classroom layout restored. Student assignments preserved.');
 };
 $('period').onchange=e=>{state.current=e.target.value;selected=null;first=null;draw()};
 $('addPeriod').onclick=()=>{const answer=prompt('Enter period name (for example P8 or ADM):');if(!answer)return;const id=answer.trim().slice(0,32);if(!id||state.periods[id]){msg('That period already exists or is blank.');return}state.periods[id]=blank();state.current=id;selected=null;draw();msg('Added '+id+'.')};
@@ -338,16 +365,16 @@ function download(name,body,type){const url=URL.createObjectURL(new Blob([body],
 $('csv').onclick=()=>{const data=[['Period','Table','Seat','Student','Locked','Enabled'],...all.map(id=>[state.current,id.split('-')[0],id.split('-')[1],name(id),locked(id)?'Yes':'No',disabled(id)?'No':'Yes'])];download('seating-'+state.current+'.csv',data.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n'),'text/csv;charset=utf-8')};
 $('backup').onclick=()=>download('classroom-seating-backup.json',JSON.stringify(state,null,2),'application/json');
 $('restore').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const v=JSON.parse(await f.text());if(!v.periods||!v.current||!Array.isArray(v.disabled))throw Error('Wrong format');if(confirm('Replace saved classroom seating data?')){state=v;if(!Array.isArray(state.disabled))state.disabled=[];
-if((state.layoutVersion||0)<4){
+if((state.layoutVersion||0)<5){
  try{if(!localStorage.getItem(oldLayoutBackupKey))localStorage.setItem(oldLayoutBackupKey,JSON.stringify(state));}catch(e){}
- state.tableLayout={};state.layoutVersion=4;
+ state.tableLayout={};state.layoutVersion=5;
 }
 normalizeLayout();
 const migrated=normalizeSeatingData();selected=null;activeTable=null;draw();msg('Restored seating backup. '+migrationMessage(migrated))}}catch(error){msg('Backup could not be read: '+error.message)}e.target.value=''};
 function migrationMessage(info){
  if(!info.moved&&!info.unseated)return '';
  return (info.moved?info.moved+' previous seat assignment(s) moved to the new layout. ':'')+
-        (info.unseated?info.unseated+' students remain on their rosters but need a new seat because all 36 seats are full.':'');
+        (info.unseated?info.unseated+' students remain on their rosters but need a new seat because all 30 seats are full.':'');
 }
 draw();
 if(initialSeatMigration.moved||initialSeatMigration.unseated)msg(migrationMessage(initialSeatMigration));
