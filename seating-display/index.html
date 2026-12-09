@@ -149,8 +149,8 @@
       </a>
 
       <div class="seating-display-title">
-        <strong>Classroom Seating — Five Collaborative Table Pods</strong>
-        <span>Photo-inspired 36-seat layout: four 8-seat tables and one 4-seat table. Saved in this browser; Google sync is not enabled.</span>
+        <strong>Classroom Seating — Five Hexagonal Tables</strong>
+        <span>Photo-inspired 30-seat layout: five hexagonal tables with six seats each. Saved in this browser; Google sync is not enabled.</span>
       </div>
 
       <div class="seating-display-actions">
@@ -168,7 +168,7 @@
     <div class="seating-loading" id="seatingLoading" role="status" aria-live="polite">
       <div class="seating-loading-card">
         <h1 id="loadingTitle">Loading the classroom seating planner…</h1>
-        <p id="loadingMessage">Five collaborative table pods — 36 seats total.</p>
+        <p id="loadingMessage">Five hexagonal tables — 30 seats total.</p>
         <a class="btn" id="loadingOpenDisplay" href="#" rel="noopener noreferrer" target="_blank">Open Planner in New Tab</a>
         <div class="seating-help" id="seatingHelp">
           If the original Google display asks you to sign in, open it in a separate tab and return to select <strong>Refresh</strong>.
@@ -176,7 +176,7 @@
       </div>
     </div>
 
-    <iframe class="seating-frame" id="seatingFrame" name="seatingFrame" title="LockwoodSTEM 36-seat classroom planner or original Google seating display" allow="fullscreen" referrerpolicy="strict-origin-when-cross-origin" loading="lazy">
+    <iframe class="seating-frame" id="seatingFrame" name="seatingFrame" title="LockwoodSTEM 30-seat hexagonal classroom planner or original Google seating display" allow="fullscreen" referrerpolicy="strict-origin-when-cross-origin" loading="lazy">
     </iframe>
   </main>
 
@@ -259,7 +259,7 @@
         loading.hidden = false;
         help.classList.remove('is-visible');
         loadingTitle.textContent = showingLegacy ? 'Refreshing the Google display…' : 'Refreshing the classroom seating planner…';
-        loadingMessage.textContent = showingLegacy ? 'Google may ask you to sign in.' : 'Five classroom pods: four 8-seat groups and one 4-seat group, 36 seats total.';
+        loadingMessage.textContent = showingLegacy ? 'Google may ask you to sign in.' : 'Five hexagonal tables with six seats each, 30 seats total.';
         frame.src = currentUrl + (currentUrl.includes('?') ? '&' : '?') + '_refresh=' + Date.now();
       });
 
