@@ -94,6 +94,22 @@ select{max-width:100%}label{font-size:13px;font-weight:700;color:#25475d}
 .count{font-weight:700;font-size:12px;color:#3f6a85}
 .notice{background:#ecf5fb;border-left:4px solid #3e829f;padding:10px;border-radius:5px;font-size:12px;line-height:1.55;color:#385d75}
 @media(max-width:1000px){main{grid-template-columns:1fr}.sidebar{grid-template-columns:repeat(auto-fit,minmax(255px,1fr))}}
+
+/* Presentation view is activated by the parent seating-display page when its
+   iframe container enters browser Full Screen. Normal edit view is unchanged. */
+html.presentation-mode,html.presentation-mode body{height:100%;width:100%;overflow:hidden}
+html.presentation-mode body{background:#eff5f9}
+html.presentation-mode header,html.presentation-mode .toolbar,
+html.presentation-mode .help,html.presentation-mode .sidebar,
+html.presentation-mode #status{display:none!important}
+html.presentation-mode main{display:block!important;width:100%;height:100%;max-width:none;margin:0;padding:0;overflow:hidden}
+html.presentation-mode main>section{display:flex;flex-direction:column;height:100%;width:100%;border:0;border-radius:0;box-shadow:none;min-width:0;min-height:0}
+html.presentation-mode .scroller{box-sizing:border-box;display:flex;align-items:center;justify-content:center;flex:1 1 auto;width:100%;min-width:0;min-height:0;height:100%;overflow:hidden;padding:0;background:#eff5f9}
+html.presentation-mode .floor{flex:0 0 1120px;width:1120px;height:760px;margin:0;transform-origin:center center;pointer-events:none}
+#presentationExit{display:none}
+html.presentation-mode #presentationExit{display:block;position:fixed;right:12px;top:12px;z-index:20;border:1px solid #94b2c3;background:rgba(255,255,255,.93);color:#153b53;border-radius:8px;padding:8px 12px;font-weight:800;box-shadow:0 3px 10px #17304733}
+html.presentation-mode #presentationExit:focus-visible{outline:3px solid #f7ba27}
+@media print{html.presentation-mode main{height:auto;overflow:visible}html.presentation-mode .scroller{overflow:visible}html.presentation-mode .floor{transform:scale(.81)!important;transform-origin:top left!important}html.presentation-mode #presentationExit{display:none!important}}
 @media print{header,.toolbar,.help,.sidebar,#status{display:none!important}main{padding:0;display:block}section{border:0;box-shadow:none}.scroller{overflow:visible;padding:0}.floor{transform:scale(.81);transform-origin:top left;margin:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{size:landscape;margin:0.25in}}
 </style></head>
 <body><header><div><h1>Classroom Seating Planner</h1><p>New classroom arrangement · 5 hexagonal tables × 6 seats · 30 seats total · browser-saved planner</p></div>
@@ -120,16 +136,14 @@ First Last"></textarea>
 <label for="restore">Restore saved JSON backup</label><input id="restore" type="file" accept="application/json,.json" style="width:100%">
 <p>Export a backup before switching devices or clearing browser data. Avoid using shared student computers for storing rosters.</p></section>
 </aside></main>
+<button id="presentationExit" type="button" aria-label="Exit full screen seating chart">Exit Full Screen</button>
 <script>
 (function(){
 "use strict";
 const deployment='https://script.google.com/a/macros/lockwoodstem.org/s/AKfycby8tl7eyXTGURr02NBRNyHW0I8kfPyvdWAMUPUkfD3E3LQpWoir-ogI_d74zhgSzEVB/exec';
 document.getElementById('oldapp').href=deployment;
 const $=id=>document.getElementById(id),storage='lockwoodstem-classroom-seats-photo2026-v1';
-/* Five collaborative tables approximated from the new classroom photograph.
-   FRONT (display wall) is at the top; 30 seats total.
-   A: left front 8; B: left back 8; C: small front-center 4;
-   D: center-right 8; E: right/back 8. */
+/* Photo-based layout. Tables A-E are hexagonal, with six seats each. */
 /* Five physical hexagon tables, six chairs each. Instructor view:
    front/display wall is at the top of the floor plan. */
 const tables=[
@@ -376,6 +390,37 @@ function migrationMessage(info){
  return (info.moved?info.moved+' previous seat assignment(s) moved to the new layout. ':'')+
         (info.unseated?info.unseated+' students remain on their rosters but need a new seat because all 30 seats are full.':'');
 }
+
+/* Receive authenticated presentation commands only from the same-site parent
+   seating display. Resize the existing map, never rebuild it or change rosters. */
+function fitPresentationFloor(){
+ if(!document.documentElement.classList.contains('presentation-mode'))return;
+ const container=document.querySelector('.scroller'),board=$('floor');
+ const width=container.clientWidth,height=container.clientHeight;
+ if(!width||!height)return;
+ const scale=Math.max(.1,Math.min((width-28)/1120,(height-28)/760));
+ board.style.transform='scale('+scale.toFixed(4)+')';
+ board.style.transformOrigin='center center';
+}
+function setPresentation(enabled){
+ document.documentElement.classList.toggle('presentation-mode',Boolean(enabled));
+ if(enabled)requestAnimationFrame(fitPresentationFloor);
+ else { $('floor').style.removeProperty('transform'); $('floor').style.removeProperty('transform-origin'); }
+}
+window.addEventListener('message',event=>{
+ if(event.origin!==window.location.origin||event.source!==window.parent)return;
+ if(event.data?.type==='lockwoodstem-seating-presentation')setPresentation(event.data.enabled);
+});
+window.addEventListener('resize',fitPresentationFloor);
+if(typeof ResizeObserver!=='undefined'){
+ new ResizeObserver(fitPresentationFloor).observe(document.querySelector('.scroller'));
+}
+$('presentationExit').addEventListener('click',()=>{
+ if(window.parent!==window){window.parent.postMessage({type:'lockwoodstem-seating-exit-presentation'},window.location.origin);}
+ else if(document.fullscreenElement){document.exitFullscreen();}
+ else setPresentation(false);
+});
+
 draw();
 if(initialSeatMigration.moved||initialSeatMigration.unseated)msg(migrationMessage(initialSeatMigration));
 })();
