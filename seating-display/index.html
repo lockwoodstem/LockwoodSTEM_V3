@@ -52,6 +52,21 @@
     }
     .seating-display-actions .btn { margin: 0; }
 
+    .seating-frame-shell:fullscreen,
+    .seating-frame-shell:-webkit-full-screen {
+      width:100vw;
+      height:100vh;
+      min-height:0;
+      max-height:none;
+      padding:0;
+      border:0;
+      background:#eff5f9;
+    }
+    .seating-frame-shell:fullscreen .seating-frame,
+    .seating-frame-shell:-webkit-full-screen .seating-frame {
+      width:100%;
+      height:100%;
+    }
     .seating-frame-shell {
       position: relative;
       width: 100%;
@@ -246,8 +261,27 @@
         help.classList.add('is-visible');
       }, 10000);
 
+      function updatePresentation() {
+        if(showingLegacy)return;
+        try {
+          frame.contentWindow.postMessage({
+            type:'lockwoodstem-seating-presentation',
+            enabled:document.fullscreenElement===shell
+          },window.location.origin);
+        } catch(error) { /* Embedded planner may be reloading. */ }
+      }
+
+      // Exit action from the same-origin embedded planner.
+      window.addEventListener('message', function(event) {
+        if(showingLegacy||event.origin!==window.location.origin||event.source!==frame.contentWindow)return;
+        if(event.data && event.data.type==='lockwoodstem-seating-exit-presentation' && document.fullscreenElement===shell){
+          document.exitFullscreen().catch(function(){});
+        }
+      });
+
       frame.addEventListener('load', function () {
         loadCompleted = true;
+        updatePresentation();
         window.clearTimeout(supportTimer);
         window.setTimeout(function () {
           loading.hidden = true;
@@ -267,7 +301,6 @@
         try {
           if (!document.fullscreenElement) {
             await shell.requestFullscreen();
-            fullscreenButton.textContent = 'Exit Full Screen';
           } else {
             await document.exitFullscreen();
           }
@@ -277,7 +310,8 @@
       });
 
       document.addEventListener('fullscreenchange', function () {
-        if (!document.fullscreenElement) fullscreenButton.textContent = 'Full Screen';
+        fullscreenButton.textContent = document.fullscreenElement===shell ? 'Exit Full Screen' : 'Full Screen';
+        updatePresentation();
       });
     }());
   </script>
