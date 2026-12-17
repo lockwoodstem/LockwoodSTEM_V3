@@ -844,3 +844,6 @@ document.addEventListener('DOMContentLoaded', () => {
   if (/\/studio\//.test(location.pathname)) link.setAttribute('aria-current', 'page');
   const item = document.createElement('li'); item.appendChild(link); nav.appendChild(item);
 });
+
+// POE Unit 3 notebook-first lesson companion.
+(()=>{if(!/\/courses\/poe\/units\/(?:unit-3\.html|unit-3\/lesson-3-\d+\.html)$/.test(location.pathname))return;const source=[...document.scripts].find(s=>/\/assets\/js\/main\.js(?:\?|$)/.test(s.src));if(!source)return;const script=document.createElement('script');script.src=new URL('poe-unit3-notebook.js?v=20261217',source.src).href;script.defer=true;document.head.append(script);})();
