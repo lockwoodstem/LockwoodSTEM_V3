@@ -11,7 +11,11 @@ async function refresh(){
  classes=(await store.classes()).sort((a,b)=>a.created-b.created);
  images=await store.images();
  $("classes").innerHTML=classes.map(c=>'<div class="train-class"><span>'+escape(c.name)+' · '+images.filter(i=>i.classId===c.id).length+' images</span><button data-delete-class="'+c.id+'" class="btn-small">Remove</button></div>').join("")||'<p class="lab-card-note">Create your first image category.</p>';
- $("target-class").innerHTML=optionList();$("annotation-class").innerHTML=optionList();
+ // Preserve the active image category when refreshing counts and thumbnails.
+ const targetClass=$("target-class"),selectedClassId=targetClass.value;
+ targetClass.innerHTML=optionList();
+ if(classes.some(c=>c.id===selectedClassId))targetClass.value=selectedClassId;
+ $("annotation-class").innerHTML=optionList();
  $("dataset-count").textContent=images.length+" images · "+classes.length+" categories";
  $("annotation-image").innerHTML=images.map(i=>'<option value="'+i.id+'">'+escape(nameOf(i.classId))+' · '+i.id.slice(0,7)+'</option>').join("");
  $("gallery").replaceChildren(...images.slice(-120).map(i=>{
