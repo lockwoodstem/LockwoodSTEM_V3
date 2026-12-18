@@ -408,9 +408,12 @@ document.addEventListener('DOMContentLoaded', () => {
 })();
 
 
+// Notebook-aligned POE Unit 3 supplies its own authoritative tables, instructions and navigation.
+const isNotebookAlignedPoe3 = () => /\/courses\/poe\/units\/(?:unit-3\.html|unit-3\/lesson-3-\d+\.html)$/.test(location.pathname);
+
 // Automatic course lesson navigation v1
 document.addEventListener('DOMContentLoaded', () => {
-  if (document.querySelector('[data-static-lesson-nav]')) return;
+  if (isNotebookAlignedPoe3() || document.querySelector('[data-static-lesson-nav]')) return;
   const run = (manifest) => {
   const match = location.pathname.match(/\/courses\/(ied|poe|adm)\/units\/unit-(\d+)\/([^/]+\.html)$/i);
   if (!match) return;
@@ -461,6 +464,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const l=document.createElement('link'); l.rel='stylesheet'; l.href='/assets/css/lesson-experience.css?v=1'; document.head.appendChild(l);
   };
   ensureStyles();
+  if (isNotebookAlignedPoe3()) return;
 
   const loadManifest = (done) => {
     if (window.LOCKWOODSTEM_LESSONS) return done(window.LOCKWOODSTEM_LESSONS);
@@ -658,7 +662,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // Lean lesson-page pass v1: remove repeated scaffolding while preserving lesson-specific instruction.
 document.addEventListener('DOMContentLoaded', () => {
-  if(!document.body.classList.contains('lesson-detail-page')) return;
+  if(isNotebookAlignedPoe3() || !document.body.classList.contains('lesson-detail-page')) return;
   const main=document.querySelector('main'); if(!main) return;
 
   // The lesson itself already contains objectives/tasks. The injected Learn/Build/Check panel repeated them.
@@ -845,5 +849,4 @@ document.addEventListener('DOMContentLoaded', () => {
   const item = document.createElement('li'); item.appendChild(link); nav.appendChild(item);
 });
 
-// POE Unit 3 notebook-first lesson companion.
-(()=>{if(!/\/courses\/poe\/units\/(?:unit-3\.html|unit-3\/lesson-3-\d+\.html)$/.test(location.pathname))return;const source=[...document.scripts].find(s=>/\/assets\/js\/main\.js(?:\?|$)/.test(s.src));if(!source)return;const script=document.createElement('script');script.src=new URL('poe-unit3-notebook.js?v=20261217',source.src).href;script.defer=true;document.head.append(script);})();
+// POE Unit 3 now uses the authored notebook-aligned HTML; legacy companion injection retired.
